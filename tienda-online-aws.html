@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tienda AWS</title>
+    <style>
+        body {
+            font-family: Calibri, Arial, 'Segoe UI', sans-serif;
+            background-color: #fdfcff;
+            color: #2f3a44;
+            max-width: 680px;
+            margin: 15px auto;
+            padding: 10px 20px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 48px;
+            color: #66C2EC;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        h1 span {
+            color: #F2A900;
+        }
+        section {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            border-top: 5px solid #66C2EC;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 22px;
+            color: #2f3a44;
+            border-bottom: 2px solid #F2A900;
+            padding-bottom: 6px;
+            margin-bottom: 18px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .fila-producto {
+            display: flex;
+            gap: 10px;
+        }
+        .fila-producto select {
+            flex: 3;
+        }
+        .fila-producto input {
+            flex: 1;
+        }
+        input, select, button {
+            font-family: Calibri, Arial, 'Segoe UI', sans-serif;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #d5d0e5;
+            box-sizing: border-box;
+            font-size: 16px;
+            color: #2f3a44;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #66C2EC;
+        }
+        button {
+            background-color: #F2A900;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 17px;
+            border: none;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        button:hover {
+            background-color: #d99600;
+        }
+        .lista-pedidos {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .tarjeta-pedido {
+            background-color: #ffffff;
+            border: 1px solid #e6e2f2;
+            border-left: 5px solid #e2d5f5;
+            border-radius: 10px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .datos-pedido {
+            font-size: 16px;
+            line-height: 1.4;
+            color: #2f3a44;
+        }
+        .correo {
+            font-size: 14px;
+            color: #666666;
+        }
+        .estado {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .est-0 { background-color: #fff3cd; color: #856404; }
+        .est-1 { background-color: #cce5ff; color: #004085; }
+        .est-2 { background-color: #d4edda; color: #155724; cursor: default; }
+    </style>
+</head>
+<body>
+
+    <h1>Tienda <span>AWS</span></h1>
+
+    <section>
+        <h2>Nuevo Pedido</h2>
+        <form id="formPedido">
+            <input type="text" id="nombre" placeholder="Nombre" required>
+            <input type="text" id="apellido" placeholder="Apellido/s" required>
+            <input type="text" id="correo" placeholder="Correo electrónico" required>
+            <div class="fila-producto">
+                <select id="producto">
+                    <option value="Camiseta - 15€">Camiseta - 15€</option>
+                    <option value="Taza - 8€">Taza - 8€</option>
+                    <option value="Sudadera - 20€">Sudadera - 20€</option>
+                    <option value="Totebag - 5€">Totebag - 5€</option>
+                    <option value="Botella - 12€">Botella - 12€</option>
+                </select>
+                <input type="number" id="cantidad" value="1" min="1" required>
+            </div>
+            <button type="submit">Confirmar Pedido</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Pedidos <small style="font-size: 14px; font-weight: normal; color: #666666;">(pulsa el estado para avanzar)</small></h2>
+        <div class="lista-pedidos" id="listaPedidos"></div>
+    </section>
+
+    <script>
+        const estados = ["En preparación", "En camino", "Entregado"];
+        const pedidos = [
+            {
+                id: 1,
+                nombre: "Yiyi",
+                apellido: "Zheng",
+                producto: "Camiseta - 15€",
+                cantidad: 1,
+                correo: "yiyi@gmail.com",
+                estado: 0
+            }
+        ];
+
+        const form = document.getElementById("formPedido");
+        const contenedor = document.getElementById("listaPedidos");
+
+        function mostrarPedidos() {
+            contenedor.innerHTML = "";
+            pedidos.forEach((pedido, indice) => {
+                const nombreCompleto = `${pedido.nombre} ${pedido.apellido}`;
+
+                const tarjeta = document.createElement("div");
+                tarjeta.className = "tarjeta-pedido";
+                tarjeta.innerHTML = `
+                    <div class="datos-pedido">
+                        <b>#${pedido.id}</b> ${nombreCompleto} — ${pedido.producto} x ${pedido.cantidad}<br>
+                        <span class="correo">${pedido.correo}</span>
+                    </div>
+                    <span class="estado est-${pedido.estado}" onclick="avanzarEstado(${indice})">
+                        ${estados[pedido.estado]}
+                    </span>
+                `;
+                contenedor.appendChild(tarjeta);
+            });
+        }
+
+        function avanzarEstado(indice) {
+            if (pedidos[indice].estado < estados.length - 1) {
+                pedidos[indice].estado++;
+                mostrarPedidos();
+            }
+        }
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            pedidos.push({
+                id: pedidos.length + 1,
+                nombre: document.getElementById("nombre").value.trim(),
+                apellido: document.getElementById("apellido").value.trim(),
+                producto: document.getElementById("producto").value,
+                cantidad: document.getElementById("cantidad").value,
+                correo: document.getElementById("correo").value.trim(),
+                estado: 0
+            });
+            form.reset();
+            mostrarPedidos();
+        });
+
+        mostrarPedidos();
+    </script>
+
+</body>
+</html>
